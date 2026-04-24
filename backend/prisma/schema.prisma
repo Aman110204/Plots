@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String      @id @default(uuid())
+  email     String      @unique
+  password  String
+  role      Role        @default(BUSINESS)
+  createdAt DateTime    @default(now())
+  enquiries Enquiry[]
+  shortlist Shortlist[]
+}
+
+model Plot {
+  id        String      @id @default(uuid())
+  title     String
+  city      String
+  locality  String
+  sizeSqFt  Int
+  price     Int         @default(0)
+  status    String      @default("AVAILABLE")
+  plotType  PlotType    @default(RESIDENTIAL)
+  facing    String      @default("")
+  address   String      @default("")
+  amenities String[]    @default([])
+  createdAt DateTime    @default(now())
+  enquiries Enquiry[]
+  shortlist Shortlist[]
+}
+
+model Enquiry {
+  id        String   @id @default(uuid())
+  userId    String
+  plotId    String
+  message   String
+  status    String   @default("NEW")
+  remarks   String   @default("")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plot      Plot     @relation(fields: [plotId], references: [id], onDelete: Cascade)
+}
+
+model Shortlist {
+  id     String @id @default(uuid())
+  userId String
+  plotId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plot   Plot   @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, plotId])
+}
+
+enum Role {
+  ADMIN
+  BUSINESS
+}
+
+enum PlotType {
+  RESIDENTIAL
+  COMMERCIAL
+  OFFICE
+  INDUSTRIAL
+  AGRICULTURAL
+  MIXED_USE
+}
